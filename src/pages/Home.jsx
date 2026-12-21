@@ -433,13 +433,12 @@ const Home = () => {
           <div className="hero-card solid-box" data-reveal>
             <span className="subtitle accent-line">London, ON · Mobile Workshop</span>
             <h1 className="title hero-title">
-              <span className="hero-title-line">PRECISION</span>
-              <span className="hero-title-line">MOBILE</span>
-              <span className="hero-title-line hero-title-accent">SERVICE.</span>
+              <span className="hero-title-line">MOBILE MECHANIC.</span>
+              <span className="hero-title-line">AT YOUR</span>
+              <span className="hero-title-line hero-title-accent">DRIVEWAY.</span>
             </h1>
             <p>
-              Fully licensed, insured, and master-certified. We bring the workshop to your
-              driveway in London — same-day bookings, upfront pricing.
+              Licensed and master-certified. Same-day bookings, upfront pricing across London.
             </p>
             <div className="hero-actions">
               <a href="#contact" className="btn btn-primary btn-arrow">
@@ -450,7 +449,10 @@ const Home = () => {
             </div>
             <a href="/pre-purchase-inspection" className="hero-ppi-hook">
               <Search />
-              <span>Buying a used car? <strong>Pre-Purchase Inspection →</strong></span>
+              <span className="hero-ppi-hook-text">
+                <span className="hero-ppi-hook-question">Buying a used car?</span>
+                <span className="hero-ppi-hook-cta">Pre-Purchase Inspection →</span>
+              </span>
             </a>
             <div className="hero-trust" data-reveal>
               {trustBadges.map((t, i) => (
@@ -494,10 +496,6 @@ const Home = () => {
           <header className="showroom-header" data-reveal>
             <span className="subtitle accent-line">Services</span>
             <h2 className="title">Service <span className="title-accent">Catalogue</span></h2>
-            <p className="showroom-lede">
-              Thirteen common jobs — diagnostics to full repairs, all done on-site with
-              manufacturer-spec tools and parts.
-            </p>
           </header>
 
           <div className="showroom-grid" ref={servicesGridRef}>
@@ -590,7 +588,7 @@ const Home = () => {
       <section className="about-split" id="about">
         <div className="about-image" data-reveal></div>
         <div className="about-text-block" data-reveal>
-          <span className="subtitle accent-line">The Craftsman</span>
+          <span className="subtitle accent-line">Meet Your Mechanic</span>
           <h2 className="title">Trained in <span className="title-accent">Germany.</span></h2>
           <hr className="divider" />
           <p>

@@ -861,8 +861,8 @@
   .hero-card .hero-actions  { order: 4; }
   .hero-card .hero-trust    { order: 5; }
   .hero-card .hero-ppi-hook { order: 6; }
-  .hero-title { font-size: 1.7rem; letter-spacing: -1.5px; margin-bottom: 1.25rem; }
-  .hero-title-line { white-space: nowrap; }
+  .hero-title { font-size: clamp(1.4rem, 6.2vw, 2.1rem); letter-spacing: -1.5px; margin-bottom: 1.25rem; }
+  .hero-title-line { white-space: nowrap; overflow: visible; }
   .hero-actions .btn { width: 100%; }
   /* Compact pillars on mobile so they fit under View Services */
   .hero-trust {
@@ -1100,7 +1100,8 @@
   .container { padding: 0 1rem; }
   .title { font-size: 1.85rem; }
   .hero-card { padding: 1.75rem 1.25rem; }
-  .hero-title { font-size: 1.7rem; letter-spacing: -1.2px; }
+  /* hero-title is now set via clamp() above; keep letter-spacing override only */
+  .hero-title { letter-spacing: -1.2px; }
   .hero-actions { flex-direction: column; }
   .hero-actions .btn { width: 100%; }
   .contact-metrics { grid-template-columns: 1fr; }

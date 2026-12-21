@@ -84,6 +84,14 @@
   background: rgba(255, 255, 255, 0.03);
 }
 
+/* Between the mobile breakpoint (~768) and comfortable desktop (~1100) the
+   full nav + phone pill + Get Estimate crowds the header, so drop the phone
+   pill in that band. Mobile shows it inside the hamburger overlay; wide
+   desktop shows it as a pill in the header. */
+@media (min-width: 769px) and (max-width: 1099px) {
+  .nav-phone-item { display: none; }
+}
+
 /* ── Hamburger – hidden on desktop ── */
 .hamburger {
   display: none;

@@ -186,7 +186,7 @@ const Estimator = ({ onRequestPreciseQuote }) => {
         <div className="est-head-text">
           <span className="subtitle accent-line">Instant Pricing</span>
           <h3>Build Your <span className="title-accent">Estimate.</span></h3>
-          <p>Four quick steps. Powered by the NHTSA vehicle database &amp; real Ontario repair pricing.</p>
+          <p>Four quick steps. Powered by a live vehicle database &amp; real Ontario repair pricing.</p>
         </div>
         <div className="est-head-trust">
           <div><Shield /><span>No obligation</span></div>
@@ -220,9 +220,6 @@ const Estimator = ({ onRequestPreciseQuote }) => {
         {step === 0 && (
           <div className="est-panel">
             <h4 className="est-panel-title">Tell us about your vehicle.</h4>
-            <p className="est-panel-hint">
-              Model list is pulled live from the NHTSA vPIC database — 10&#8239;000+ makes, every model year.
-            </p>
 
             <div className="est-grid">
               <div className="est-field">

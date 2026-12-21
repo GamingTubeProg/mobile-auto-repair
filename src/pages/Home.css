@@ -861,7 +861,7 @@
   .hero-card .hero-actions  { order: 4; }
   .hero-card .hero-trust    { order: 5; }
   .hero-card .hero-ppi-hook { order: 6; }
-  .hero-title { font-size: 1.95rem; letter-spacing: -1.5px; margin-bottom: 1.25rem; }
+  .hero-title { font-size: 1.7rem; letter-spacing: -1.5px; margin-bottom: 1.25rem; }
   .hero-title-line { white-space: nowrap; }
   .hero-actions .btn { width: 100%; }
   /* Compact pillars on mobile so they fit under View Services */

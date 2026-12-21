@@ -83,13 +83,34 @@
 }
 
 @media (max-width: 600px) {
+  /* Compact bar on mobile — slim strip instead of a half-hero block.
+     Still sits above the sticky call button (right:1rem bottom:1rem, ~50px)
+     so neither overlaps. */
   .cookie-banner {
-    /* Sit above the Sticky Call button (which is right:1rem bottom:1rem,
-       ~50px tall). Leaving extra clearance so neither overlaps. */
-    bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
-    padding: 0.85rem 1rem;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: calc(5rem + env(safe-area-inset-bottom, 0px));
+    padding: 0.55rem 0.75rem;
+    border-radius: 6px;
   }
-  .cookie-banner-text { font-size: 0.8rem; }
-  .cookie-banner-actions { width: 100%; justify-content: stretch; }
-  .cookie-banner-btn { flex: 1; padding: 0.7rem 0.8rem; font-size: 0.72rem; }
+  .cookie-banner-inner {
+    gap: 0.5rem 0.65rem;
+    align-items: center;
+  }
+  .cookie-banner-text {
+    font-size: 0.68rem;
+    line-height: 1.35;
+    min-width: 0;
+    flex: 1 1 100%;
+  }
+  .cookie-banner-actions {
+    width: 100%;
+    gap: 0.4rem;
+  }
+  .cookie-banner-btn {
+    flex: 1;
+    padding: 0.55rem 0.5rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+  }
 }

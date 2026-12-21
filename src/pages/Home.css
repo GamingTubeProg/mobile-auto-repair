@@ -837,10 +837,37 @@
     width: 100%;
     border-left: none;
     border-right: none;
+    /* Mobile reorder: pull trust pillars up so they're visible in the
+       first viewport, right under the View Services button. Keep PPI hook
+       at the bottom of the card. */
+    display: flex;
+    flex-direction: column;
   }
+  .hero-card .subtitle      { order: 1; }
+  .hero-card .hero-title    { order: 2; }
+  .hero-card > p            { order: 3; }
+  .hero-card .hero-actions  { order: 4; }
+  .hero-card .hero-trust    { order: 5; }
+  .hero-card .hero-ppi-hook { order: 6; }
   .hero-title { font-size: 2.75rem; letter-spacing: -1px; }
   .hero-actions .btn { width: 100%; }
-  .hero-trust { grid-template-columns: 1fr; }
+  /* Compact pillars on mobile so they fit under View Services */
+  .hero-trust {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.6rem 1rem;
+    padding-top: 1.25rem;
+    margin-bottom: 1.25rem;
+  }
+  .hero-trust-item {
+    font-size: 0.72rem;
+    letter-spacing: 0.6px;
+    gap: 0.5rem;
+  }
+  .hero-trust-icon svg { width: 14px; height: 14px; }
+  .hero-ppi-hook {
+    margin-bottom: 0;
+    font-size: 0.78rem;
+  }
   .hero-scroll-hint { display: none; }
   .process-grid { grid-template-columns: 1fr; }
   .process-step {

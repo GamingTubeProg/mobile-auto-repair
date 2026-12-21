@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Phone } from 'lucide-react';
 import './Navbar.css';
 import FEATURES from '../config/features';
 
@@ -58,6 +59,17 @@ const Navbar = ({ tuningPage = false, bookingPage = false, reviewsPage = false }
           <li><a href={pfx + '#about'} onClick={close}>About</a></li>
           <li><a href={pfx + '#testimonials'} onClick={close}>Reviews</a></li>
           <li><a href="/faq" onClick={close}>FAQ</a></li>
+          <li className="nav-phone-item">
+            <a
+              href="tel:519-617-7214"
+              className="nav-phone"
+              onClick={close}
+              aria-label="Call 519-617-7214"
+            >
+              <Phone />
+              <span>519-617-7214</span>
+            </a>
+          </li>
           <li>
             {FEATURES.ESTIMATOR_ENABLED ? (
               <a

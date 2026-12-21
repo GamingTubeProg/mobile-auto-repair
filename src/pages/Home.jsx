@@ -438,16 +438,20 @@ const Home = () => {
               <span className="hero-title-line hero-title-accent">SERVICE.</span>
             </h1>
             <p>
-              World-class automotive diagnostics, repair, and engineering delivered directly
-              to your location. Uncompromising technical expertise — without the showroom wait.
+              Fully licensed, insured, and master-certified. We bring the workshop to your
+              driveway in London — same-day bookings, upfront pricing.
             </p>
             <div className="hero-actions">
               <a href="#contact" className="btn btn-primary btn-arrow">
-                Book Consult
+                Book Now
                 <span className="btn-arrow-icon">→</span>
               </a>
               <a href="#services" className="btn btn-ghost">View Services</a>
             </div>
+            <a href="/pre-purchase-inspection" className="hero-ppi-hook">
+              <Search />
+              <span>Buying a used car? <strong>Pre-Purchase Inspection →</strong></span>
+            </a>
             <div className="hero-trust" data-reveal>
               {trustBadges.map((t, i) => (
                 <div className="hero-trust-item" key={i}>
@@ -488,11 +492,11 @@ const Home = () => {
       <section className="showroom section" id="services">
         <div className="container">
           <header className="showroom-header" data-reveal>
-            <span className="subtitle accent-line">Capabilities</span>
+            <span className="subtitle accent-line">Services</span>
             <h2 className="title">Service <span className="title-accent">Catalogue</span></h2>
             <p className="showroom-lede">
-              Thirteen specialized capabilities — from quick diagnostics to complex repairs —
-              all delivered on-site with manufacturer-spec tools and parts.
+              Thirteen common jobs — diagnostics to full repairs, all done on-site with
+              manufacturer-spec tools and parts.
             </p>
           </header>
 
@@ -540,10 +544,10 @@ const Home = () => {
       <section className="process section" id="process">
         <div className="container">
           <header className="process-header" data-reveal>
-            <span className="subtitle accent-line">The Method</span>
+            <span className="subtitle accent-line">Process</span>
             <h2 className="title">How It <span className="title-accent">Works.</span></h2>
             <p className="showroom-lede">
-              A streamlined four-step protocol built around your time — no towing, no waiting rooms, no surprises.
+              Four simple steps. No towing, no waiting rooms, no surprise charges.
             </p>
           </header>
 
@@ -587,7 +591,7 @@ const Home = () => {
         <div className="about-image" data-reveal></div>
         <div className="about-text-block" data-reveal>
           <span className="subtitle accent-line">The Craftsman</span>
-          <h2 className="title">German Technical <span className="title-accent">Excellence.</span></h2>
+          <h2 className="title">Trained in <span className="title-accent">Germany.</span></h2>
           <hr className="divider" />
           <p>
             I am a highly experienced automotive mechanic with a strong background in diagnosing
@@ -595,7 +599,7 @@ const Home = () => {
             in the rigorous demands of European brands such as BMW, Mercedes-Benz, Audi, and Volkswagen.
           </p>
           <p>
-            My specialization lies in advanced diagnostics, especially in identifying and resolving
+            I specialize in advanced diagnostics, especially in identifying and resolving
             difficult and complex electronic problems. With modern vehicles becoming increasingly
             reliant on sophisticated systems, I use state-of-the-art diagnostic tools along with
             deep technical expertise to pinpoint issues efficiently and accurately. No guesswork. Just precision.
@@ -620,11 +624,11 @@ const Home = () => {
           className={`contact-info-block solid-box${contactRevealed ? ' is-visible' : ''}`}
           data-reveal
         >
-          <span className="subtitle accent-line">Logistics</span>
-          <h2 className="title">Schedule <span className="title-accent">Deployment.</span></h2>
+          <span className="subtitle accent-line">Book a Service</span>
+          <h2 className="title">Book Your <span className="title-accent">Appointment.</span></h2>
           <p className="contact-lede">
-            Skip the waiting room. Experience premium, on-site mechanical care tailored
-            to your exact location and schedule.
+            Call, text, or send the form below. Same-day appointments available
+            across London, Ontario.
           </p>
 
           <div className="contact-metrics">

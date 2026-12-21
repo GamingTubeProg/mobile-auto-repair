@@ -130,7 +130,7 @@ export default function Testimonials() {
       <section className="testimonials testimonials-empty section" id="testimonials" ref={sectionRef}>
         <div className="container">
           <header className="testimonials-header" data-reveal>
-            <span className="subtitle accent-line">Customer Voices</span>
+            <span className="subtitle accent-line">Reviews</span>
             <h2 className="title">Share Your <span className="title-accent">Experience.</span></h2>
             <p className="t-empty-sub">
               Recent customer? Help others find us by leaving a quick review.
@@ -157,7 +157,7 @@ export default function Testimonials() {
     <section className="testimonials section" id="testimonials" ref={sectionRef}>
       <div className="container">
         <header className="testimonials-header" data-reveal>
-          <span className="subtitle accent-line">Customer Voices</span>
+          <span className="subtitle accent-line">Reviews</span>
           <h2 className="title">What Our <span className="title-accent">Clients Say.</span></h2>
 
           <div className="t-summary">

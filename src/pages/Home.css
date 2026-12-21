@@ -128,7 +128,38 @@
   display: flex;
   gap: 1rem;
   flex-wrap: wrap;
-  margin-bottom: 2.5rem;
+  margin-bottom: 1.25rem;
+}
+
+/* Secondary audience hook under the main CTAs — targets used-car buyers
+   without crowding the primary Book Now / View Services buttons. */
+.hero-ppi-hook {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-bottom: 2rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px dashed var(--border-color);
+  border-radius: 6px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  background: rgba(255, 255, 255, 0.02);
+  transition: color var(--transition-fast), border-color var(--transition-fast), background var(--transition-fast);
+}
+.hero-ppi-hook strong {
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+.hero-ppi-hook svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-primary);
+  flex-shrink: 0;
+}
+.hero-ppi-hook:hover {
+  color: var(--text-main);
+  border-color: var(--accent-primary);
+  background: rgba(255, 255, 255, 0.05);
 }
 
 /* Ghost variant */

@@ -433,12 +433,12 @@ const Home = () => {
           <div className="hero-card solid-box" data-reveal>
             <span className="subtitle accent-line">London, ON · Mobile Workshop</span>
             <h1 className="title hero-title">
-              <span className="hero-title-line">MOBILE MECHANIC.</span>
+              <span className="hero-title-line">MOBILE MECHANIC</span>
               <span className="hero-title-line">AT YOUR</span>
               <span className="hero-title-line hero-title-accent">DRIVEWAY.</span>
             </h1>
             <p>
-              Licensed and master-certified. Same-day bookings, upfront pricing across London.
+              Your mechanic comes to you — same-day diagnostics, repairs &amp; tuning across London, Ontario. Honest pricing, master-certified.
             </p>
             <div className="hero-actions">
               <a href="#contact" className="btn btn-primary btn-arrow">

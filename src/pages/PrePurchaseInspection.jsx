@@ -37,7 +37,7 @@ export default function PrePurchaseInspection() {
           </p>
 
           <div className="ppi-hero-actions">
-            <a href="/booking" className="btn btn-primary btn-arrow">
+            <a href="/booking?service=ppi" className="btn btn-primary btn-arrow">
               Book Inspection
               <span className="btn-arrow-icon">→</span>
             </a>
@@ -117,7 +117,7 @@ export default function PrePurchaseInspection() {
           </h2>
           <p>Tell us the address, year, make, model — we&apos;ll be there.</p>
           <div className="ppi-cta-actions">
-            <a href="/booking" className="btn btn-primary btn-arrow">
+            <a href="/booking?service=ppi" className="btn btn-primary btn-arrow">
               Book Inspection
               <span className="btn-arrow-icon">→</span>
             </a>

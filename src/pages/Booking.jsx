@@ -11,6 +11,7 @@ const SERVICES = [
   { id: 'reparatur', label: 'Repair',                        desc: 'Engine, electrical, suspension, brakes & more' },
   { id: 'tuning',    label: 'ECU Tuning',                    desc: 'Stage 1/2, EGR/DPF/AdBlue, bench mode' },
   { id: 'wartung',   label: 'Maintenance & Inspection',      desc: 'Oil change, inspection, filter service' },
+  { id: 'ppi',       label: 'Pre-Purchase Inspection',       desc: 'Buying a used car? Full inspection before you commit.' },
   { id: 'sonstiges', label: 'Other',                         desc: 'Consultation or other services' },
 ];
 
@@ -178,6 +179,20 @@ export default function Booking() {
       setStep(2); // skip service step — already known
     } catch { /* ignore */ }
     sessionStorage.removeItem('mar_estimate');
+  }, []);
+
+  /* Read ?service=... from URL — lets PPI page (and future deep links)
+     preselect a service and jump to step 2. Runs after sessionStorage
+     handler so an estimator pre-fill always wins. */
+  useEffect(() => {
+    if (sessionStorage.getItem('mar_estimate')) return; // defer to estimator handler
+    const params = new URLSearchParams(window.location.search);
+    const requested = params.get('service');
+    if (!requested) return;
+    const match = SERVICES.find(s => s.id === requested);
+    if (!match) return;
+    setService(match.id);
+    setStep(2); // service known, jump straight to Date + Time
   }, []);
 
   /* Slot status: 'free' | 'limited' | 'taken' | 'blocked'.

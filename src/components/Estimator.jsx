@@ -232,11 +232,12 @@ const Estimator = ({ onRequestPreciseQuote }) => {
         setRateLoading(false);
         return;
       }
-      // Allowed + no gate: log this view and show the price.
-      const after = await callRateLimit('log');
-      if (cancelled) return;
-      setRateCheck(after.error ? check : after);
+      // Allowed + no gate: show price now, log in background. Keeping the
+      // "allowed" check-state as the render source avoids a flash where the
+      // post-log counter (count = max) accidentally trips the lock branch.
+      setRateCheck({ ...check, priceVisible: true });
       setRateLoading(false);
+      callRateLimit('log'); // fire-and-forget; errors tolerated
     })();
     return () => { cancelled = true; };
   }, [step]);
@@ -254,9 +255,10 @@ const Estimator = ({ onRequestPreciseQuote }) => {
       setLeadError('Something went wrong — please try again, or call us directly.');
       return;
     }
-    const after = await callRateLimit('log');
-    setRateCheck(after.error ? captured : after);
+    // Lead captured — reveal the price now, log in background.
+    setRateCheck({ ...captured, priceVisible: true });
     setLeadSubmitting(false);
+    callRateLimit('log'); // fire-and-forget
   };
 
   const buildPayload = () => ({
@@ -528,7 +530,10 @@ const Estimator = ({ onRequestPreciseQuote }) => {
                   </div>
                 );
               }
-              if (rateCheck && !rateCheck.allowed) {
+              // Short-circuit: once we've decided this estimate is allowed to show,
+              // keep showing it even if the post-log counter would trip other branches.
+              const priceAllowed = rateCheck?.priceVisible === true;
+              if (!priceAllowed && rateCheck && !rateCheck.allowed) {
                 return (
                   <div className="est-quote est-quote-locked">
                     <span className="est-quote-label">Estimate limit reached</span>
@@ -546,7 +551,7 @@ const Estimator = ({ onRequestPreciseQuote }) => {
                   </div>
                 );
               }
-              if (rateCheck && rateCheck.needsLeadCapture && !rateCheck.hasLead) {
+              if (!priceAllowed && rateCheck && rateCheck.needsLeadCapture && !rateCheck.hasLead) {
                 return (
                   <div className="est-quote est-quote-gated">
                     <span className="est-quote-label">One more step for your estimate</span>

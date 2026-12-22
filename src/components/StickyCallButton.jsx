@@ -25,6 +25,10 @@ export default function StickyCallButton({ alwaysVisible = false }) {
   const [pinTop, setPinTop] = useState(
     typeof window !== 'undefined' && window.scrollY > 50
   );
+  // Hide the button while the Testimonials section is prominently visible.
+  // On the review carousel the button would otherwise overlap the compact
+  // cards; the user can still reach the dialer by scrolling past it.
+  const [hideForSection, setHideForSection] = useState(false);
   const lastY = useRef(typeof window !== 'undefined' ? window.scrollY : 0);
 
   useEffect(() => {
@@ -36,6 +40,17 @@ export default function StickyCallButton({ alwaysVisible = false }) {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    const target = document.getElementById('testimonials');
+    if (!target) return;
+    const io = new IntersectionObserver(
+      ([entry]) => setHideForSection(entry.intersectionRatio > 0.4),
+      { threshold: [0, 0.4, 0.7, 1] }
+    );
+    io.observe(target);
+    return () => io.disconnect();
+  }, []);
+
   // alwaysVisible overrides the feature toggle — used inside /admin
   // where the call button must never be hidden.
   if (!alwaysVisible && !FEATURES.STICKY_CALL_BUTTON) return null;
@@ -43,8 +58,13 @@ export default function StickyCallButton({ alwaysVisible = false }) {
   return (
     <a
       href={`tel:${PHONE}`}
-      className={`sticky-call${pinTop ? ' pin-top' : ''}${alwaysVisible ? ' always-visible' : ''}`}
+      className={
+        `sticky-call${pinTop ? ' pin-top' : ''}` +
+        `${alwaysVisible ? ' always-visible' : ''}` +
+        `${hideForSection && !alwaysVisible ? ' is-hidden' : ''}`
+      }
       aria-label={`Call Mobile Auto Repair at ${PHONE}`}
+      aria-hidden={hideForSection && !alwaysVisible ? 'true' : undefined}
     >
       <Phone className="sticky-call-icon" />
       <span className="sticky-call-label">Call Now</span>

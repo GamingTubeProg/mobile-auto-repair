@@ -241,32 +241,45 @@ export default function Testimonials() {
         >
           {reviews.map((r) => (
             <article key={r.id} className="t-card">
-              {r.source === 'google' ? (
-                <span className="t-google-badge" title="Verified Google Review">
-                  <GoogleGIcon size={13} />
-                  Verified Google Review
-                </span>
-              ) : (
-                <Quote className="t-quote-icon" />
-              )}
+              {/* Google badge centered above the card content for google-sourced
+                  reviews; website reviews get a small quote glyph in the same slot. */}
+              <div className="t-card-top">
+                {r.source === 'google' ? (
+                  <span className="t-google-badge" title="Verified Google Review">
+                    <GoogleGIcon size={13} />
+                    Verified Google Review
+                  </span>
+                ) : (
+                  <Quote className="t-quote-icon-inline" />
+                )}
+              </div>
               <StarRating value={r.rating} />
-              <p className="t-comment">{r.comment}</p>
 
-              {FEATURES.SHOW_REVIEW_PHOTOS && r.photo_urls?.length > 0 && (
-                <div className="t-photos">
-                  {r.photo_urls.map((url, j) => (
-                    <button
-                      key={j}
-                      type="button"
-                      className="t-photo-thumb"
-                      onClick={() => setLightboxUrl(url)}
-                      aria-label={`View photo ${j + 1}`}
-                    >
-                      <img src={url} alt={`Review photo ${j + 1}`} loading="lazy" />
-                    </button>
-                  ))}
-                </div>
-              )}
+              {/* Scrollable comment area — internal vertical scroll with no
+                  visible scrollbar. Flex:1 so it absorbs free height and the
+                  name/meta pinned at the bottom stays visible on every card. */}
+              <div
+                className="t-comment-scroll"
+                onWheelCapture={(e) => e.stopPropagation()}
+              >
+                <p className="t-comment">{r.comment}</p>
+
+                {FEATURES.SHOW_REVIEW_PHOTOS && r.photo_urls?.length > 0 && (
+                  <div className="t-photos">
+                    {r.photo_urls.map((url, j) => (
+                      <button
+                        key={j}
+                        type="button"
+                        className="t-photo-thumb"
+                        onClick={() => setLightboxUrl(url)}
+                        aria-label={`View photo ${j + 1}`}
+                      >
+                        <img src={url} alt={`Review photo ${j + 1}`} loading="lazy" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
 
               <div className="t-meta">
                 <span className="t-name">{r.customer_name}</span>

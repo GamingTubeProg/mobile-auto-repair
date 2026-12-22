@@ -255,13 +255,11 @@ export default function Testimonials() {
               </div>
               <StarRating value={r.rating} />
 
-              {/* Scrollable comment area — internal vertical scroll with no
-                  visible scrollbar. Flex:1 so it absorbs free height and the
-                  name/meta pinned at the bottom stays visible on every card. */}
-              <div
-                className="t-comment-scroll"
-                onWheelCapture={(e) => e.stopPropagation()}
-              >
+              {/* Scrollable comment area with a thin visible scrollbar for
+                  long reviews. Page scrolling is untouched — wheel events
+                  bubble normally, so scrolling past the end of the comment
+                  continues down the page. */}
+              <div className="t-comment-scroll">
                 <p className="t-comment">{r.comment}</p>
 
                 {FEATURES.SHOW_REVIEW_PHOTOS && r.photo_urls?.length > 0 && (

@@ -7,21 +7,8 @@
     radial-gradient(ellipse at 20% 0%, rgba(230,92,0,0.06), transparent 55%),
     var(--bg-dark);
   border-top: 1px solid var(--border-color);
-  /* leave room for the fixed navbar when the user jumps to #testimonials
-     or when scroll-snap pulls the section into position */
   scroll-margin-top: 80px;
-  /* Snap target: when the user scrolls close to this section, the browser
-     nudges it to center into view. 'proximity' and 'normal' stop
-     mean nothing locks — the user can scroll past freely, but near the
-     section the layout settles into a clean position so the Call-Now
-     overlap zone is gone and the first card lands cleanly. */
-  scroll-snap-align: center;
-  scroll-snap-stop: normal;
 }
-
-/* Enable snap only for the testimonials section — nothing else on the
-   page gets snap behaviour, so vertical scrolling stays natural. */
-html { scroll-snap-type: y proximity; }
 
 /* ── Header ── */
 .testimonials-header {
@@ -93,16 +80,16 @@ html { scroll-snap-type: y proximity; }
   border: 1px solid var(--border-color);
   border-top: 3px solid var(--accent-primary);
   border-radius: 4px;
-  padding: 1.1rem 1.4rem 1.2rem;
+  padding: 1.4rem 1.5rem 1.4rem;
   display: flex;
   flex-direction: column;
-  gap: 0.65rem;
+  gap: 0.8rem;
   transition: border-color 0.25s;
   /* carousel sizing: three cards per view on desktop */
   flex: 0 0 calc((100% - 3rem) / 3);
   min-width: 260px;
-  height: 340px;
-  scroll-snap-align: center;
+  height: 420px;
+  scroll-snap-align: start;
   overflow: hidden;
 }
 
@@ -120,22 +107,22 @@ html { scroll-snap-type: y proximity; }
   height: 22px;
 }
 
-/* Scrollable comment area between stars and meta. Hidden scrollbar;
-   wheel events do NOT bubble so the page itself doesn't scroll while the
-   user wheels inside a card. Touch-scrolling is natural: the browser
-   lets vertical finger drags act on the inner area first. */
+/* Scrollable comment area between stars and meta with a thin visible
+   scrollbar so the user understands when a review has more text. */
 .t-comment-scroll {
   flex: 1 1 auto;
-  min-height: 0;          /* allow shrink inside flex column */
+  min-height: 0;
   overflow-y: auto;
   overflow-x: hidden;
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-  padding-right: 2px;
-  overscroll-behavior: contain;
+  padding-right: 0.5rem;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(230,92,0,0.5) rgba(255,255,255,0.05);
   -webkit-overflow-scrolling: touch;
 }
-.t-comment-scroll::-webkit-scrollbar { display: none; }
+.t-comment-scroll::-webkit-scrollbar { width: 6px; }
+.t-comment-scroll::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); border-radius: 3px; }
+.t-comment-scroll::-webkit-scrollbar-thumb { background: rgba(230,92,0,0.5); border-radius: 3px; }
+.t-comment-scroll::-webkit-scrollbar-thumb:hover { background: rgba(230,92,0,0.75); }
 
 .t-card:hover {
   border-color: rgba(230,92,0,0.4);
@@ -352,22 +339,19 @@ html { scroll-snap-type: y proximity; }
   .t-card { flex-basis: calc((100% - 1.5rem) / 2); }
 }
 @media (max-width: 600px) {
-  /* Single compact card per view on phone — keeps name/meta visible for
-     every review and lets the user swipe left/right without touching the
-     reviewer footer. Smaller padding + shorter height feels tighter. */
-  .t-track { gap: 0.75rem; padding: 0.5rem 0 0.75rem; }
+  /* Single card per view on phone. Card gives longer reviews room while
+     keeping the name/meta footer pinned at the bottom. Overflow uses a
+     thin visible scrollbar. */
+  .t-track { gap: 0.9rem; padding: 0.5rem 0 1rem; }
   .t-card  {
-    flex-basis: 85%;
+    flex-basis: 88%;
     min-width: 0;
-    height: 290px;
-    padding: 0.9rem 1.15rem 1rem;
+    height: 380px;
+    padding: 1.2rem 1.3rem 1.2rem;
   }
   .t-summary { gap: 0.5rem; }
   .t-avg { font-size: 1.7rem; }
-  .t-photo-thumb { width: 48px; height: 48px; }
+  .t-photo-thumb { width: 52px; height: 52px; }
   .t-pager-dot { width: 7px; height: 7px; }
-  .t-google-badge { font-size: 0.56rem; padding: 0.22rem 0.55rem 0.22rem 0.42rem; }
-  .t-comment { font-size: 0.86rem; line-height: 1.5; }
-  .t-name { font-size: 0.8rem; }
-  .t-info { font-size: 0.64rem; }
+  .t-google-badge { font-size: 0.58rem; padding: 0.25rem 0.6rem 0.25rem 0.45rem; }
 }

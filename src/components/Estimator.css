@@ -601,6 +601,80 @@
   line-height: 1.5;
 }
 
+/* -------- RATE-LIMITED STATES (loading / lead-gate / lock) -------- */
+.est-quote-loading {
+  gap: 0.75rem;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  padding: 3rem 2rem;
+}
+.est-spin {
+  width: 22px;
+  height: 22px;
+  animation: est-spin-anim 1s linear infinite;
+}
+@keyframes est-spin-anim {
+  to { transform: rotate(360deg); }
+}
+
+/* Lead-capture gate (3rd estimate this week) */
+.est-quote-gated-text {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  max-width: 44ch;
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+.est-lead-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+  max-width: 360px;
+}
+.est-lead-form input {
+  padding: 0.85rem 1rem;
+  background: var(--bg-main);
+  border: 1px solid var(--border-color);
+  color: var(--text-main);
+  font-size: 0.95rem;
+  font-family: inherit;
+  transition: border-color var(--transition-fast);
+}
+.est-lead-form input:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+}
+.est-lead-error {
+  color: #ff6b4a;
+  font-size: 0.82rem;
+  text-align: left;
+}
+.est-lead-submit {
+  justify-content: center;
+}
+.est-lead-callout {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.est-lead-callout:hover {
+  color: var(--accent-primary);
+}
+
+/* Hard lock (over weekly limit) */
+.est-quote-locked-text {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  max-width: 44ch;
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+.est-lock-cta {
+  margin-bottom: 1rem;
+}
+
 /* -------- SUMMARY ROWS -------- */
 .est-summary {
   border: 1px solid var(--border-color);

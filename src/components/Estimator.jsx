@@ -16,6 +16,42 @@ import {
 import FEATURES from '../config/features';
 import './Estimator.css';
 
+/* ── Rate-limit endpoint ───────────────────────────────────────
+   2 free instant estimates per IP per 7-day window.
+   The 3rd estimate requires name + phone.
+   After that: hard lock, CTA to call. */
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL
+  ?? 'https://udporjlwjwsmmouvflkk.supabase.co';
+const RATE_LIMIT_ENDPOINT = `${SUPABASE_URL}/functions/v1/estimate-rate-limit`;
+
+function getBrowserSignal() {
+  if (typeof window === 'undefined') return '';
+  try {
+    return [
+      navigator.language || '',
+      `${screen.width}x${screen.height}`,
+      screen.colorDepth,
+      Intl.DateTimeFormat().resolvedOptions().timeZone || '',
+    ].join('|');
+  } catch {
+    return '';
+  }
+}
+
+async function callRateLimit(action, extra) {
+  try {
+    const res = await fetch(RATE_LIMIT_ENDPOINT, {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ action, fingerprint: getBrowserSignal(), ...(extra || {}) }),
+    });
+    if (!res.ok) return { error: `http_${res.status}` };
+    return await res.json();
+  } catch (err) {
+    return { error: 'network', detail: String(err) };
+  }
+}
+
 const STEPS = [
   { id: 'vehicle', label: 'Vehicle',  icon: <Car /> },
   { id: 'problem', label: 'Problem',  icon: <Wrench /> },
@@ -70,6 +106,16 @@ const Estimator = ({ onRequestPreciseQuote }) => {
   const [form, setForm] = useState(INITIAL_FORM);
   const rootRef = useRef(null);
   const isFirstRender = useRef(true);
+
+  // ── Rate-limit state ──
+  // rateCheck.allowed          → may view / log an estimate
+  // rateCheck.needsLeadCapture → must submit name+phone before the price shows
+  // rateCheck.hasLead          → lead already captured in this window
+  const [rateCheck,       setRateCheck]       = useState(null);
+  const [rateLoading,     setRateLoading]     = useState(false);
+  const [leadForm,        setLeadForm]        = useState({ name: '', phone: '' });
+  const [leadSubmitting,  setLeadSubmitting]  = useState(false);
+  const [leadError,       setLeadError]       = useState('');
 
   // When the user moves between steps, scroll the estimator back to the top
   // of the viewport so the step indicator + the new step's heading are
@@ -150,7 +196,68 @@ const Estimator = ({ onRequestPreciseQuote }) => {
 
   const next  = () => { if (canProceed() && step < STEPS.length - 1) setStep(s => s + 1); };
   const prev  = () => { if (step > 0) setStep(s => s - 1); };
-  const reset = () => { setForm(INITIAL_FORM); setStep(0); };
+  const reset = () => {
+    setForm(INITIAL_FORM);
+    setStep(0);
+    setRateCheck(null);
+    setLeadError('');
+  };
+
+  /* Rate-limit check when the user reaches the result step.
+     Policy: 2 free estimates per IP per 7-day window. 3rd needs name+phone. */
+  useEffect(() => {
+    if (step !== 3) return;
+    if (!FEATURES.ESTIMATOR_SHOW_PRICE) return;
+    let cancelled = false;
+    (async () => {
+      setRateLoading(true);
+      setLeadError('');
+      const check = await callRateLimit('check');
+      if (cancelled) return;
+      if (check.error) {
+        // Fail open: if the rate-limit service is down, don't block the user.
+        setRateCheck({ allowed: true, needsLeadCapture: false, hasLead: false, estimateCount: 0, maxAllowed: 2 });
+        setRateLoading(false);
+        return;
+      }
+      if (!check.allowed) {
+        // Hard lock — do not log, show lock message.
+        setRateCheck(check);
+        setRateLoading(false);
+        return;
+      }
+      if (check.needsLeadCapture && !check.hasLead) {
+        // Gate: wait for lead submit before logging.
+        setRateCheck(check);
+        setRateLoading(false);
+        return;
+      }
+      // Allowed + no gate: log this view and show the price.
+      const after = await callRateLimit('log');
+      if (cancelled) return;
+      setRateCheck(after.error ? check : after);
+      setRateLoading(false);
+    })();
+    return () => { cancelled = true; };
+  }, [step]);
+
+  const submitLead = async () => {
+    setLeadError('');
+    const nameOk  = leadForm.name.trim().length >= 2;
+    const phoneOk = leadForm.phone.replace(/\D/g, '').length >= 7;
+    if (!nameOk)  { setLeadError('Please enter your name.'); return; }
+    if (!phoneOk) { setLeadError('Please enter a valid phone number.'); return; }
+    setLeadSubmitting(true);
+    const captured = await callRateLimit('capture-lead', { lead: leadForm });
+    if (captured.error) {
+      setLeadSubmitting(false);
+      setLeadError('Something went wrong — please try again, or call us directly.');
+      return;
+    }
+    const after = await callRateLimit('log');
+    setRateCheck(after.error ? captured : after);
+    setLeadSubmitting(false);
+  };
 
   const buildPayload = () => ({
     year:         form.year,
@@ -412,19 +519,88 @@ const Estimator = ({ onRequestPreciseQuote }) => {
             </p>
 
             {/* Price range — only if toggle is on */}
-            {FEATURES.ESTIMATOR_SHOW_PRICE && estimate && (
-              <div className="est-quote">
-                <span className="est-quote-label">Preliminary estimate (CAD) — labour + common parts</span>
-                <span className="est-quote-price">
-                  ${estimate.low.toLocaleString()} – ${estimate.high.toLocaleString()}
-                </span>
-                <span className="est-quote-hint">
-                  Typical range for this category: ${estimate.catLow} – ${estimate.catHigh}.
-                  A precise quote is confirmed before any work begins.
-                  The final price may vary slightly based on what we find on-site — you always approve first.
-                </span>
-              </div>
-            )}
+            {FEATURES.ESTIMATOR_SHOW_PRICE && estimate && (() => {
+              if (rateLoading) {
+                return (
+                  <div className="est-quote est-quote-loading">
+                    <Loader2 className="est-spin" />
+                    <span>Preparing your estimate…</span>
+                  </div>
+                );
+              }
+              if (rateCheck && !rateCheck.allowed) {
+                return (
+                  <div className="est-quote est-quote-locked">
+                    <span className="est-quote-label">Estimate limit reached</span>
+                    <p className="est-quote-locked-text">
+                      You&apos;ve used your free weekly estimates. For more quotes or a precise
+                      price on this job, please call us directly.
+                    </p>
+                    <a href="tel:519-617-7214" className="btn btn-primary btn-arrow est-lock-cta">
+                      <Phone /> Call 519-617-7214
+                      <span className="btn-arrow-icon">→</span>
+                    </a>
+                    <span className="est-quote-hint">
+                      Limit resets after 7 days. Your vehicle and problem details are still shown below.
+                    </span>
+                  </div>
+                );
+              }
+              if (rateCheck && rateCheck.needsLeadCapture && !rateCheck.hasLead) {
+                return (
+                  <div className="est-quote est-quote-gated">
+                    <span className="est-quote-label">One more step for your estimate</span>
+                    <p className="est-quote-gated-text">
+                      You&apos;ve already seen 2 instant estimates. Drop us your name and
+                      phone to see this one — we only use it to confirm your quote and never share it.
+                    </p>
+                    <div className="est-lead-form">
+                      <input
+                        type="text"
+                        value={leadForm.name}
+                        onChange={e => setLeadForm(f => ({ ...f, name: e.target.value }))}
+                        placeholder="Your name"
+                        autoComplete="name"
+                        maxLength={100}
+                      />
+                      <input
+                        type="tel"
+                        value={leadForm.phone}
+                        onChange={e => setLeadForm(f => ({ ...f, phone: e.target.value }))}
+                        placeholder="Phone (e.g. 519-555-0100)"
+                        autoComplete="tel"
+                        maxLength={40}
+                      />
+                      {leadError && <span className="est-lead-error">{leadError}</span>}
+                      <button
+                        type="button"
+                        className="btn btn-primary btn-arrow est-lead-submit"
+                        onClick={submitLead}
+                        disabled={leadSubmitting}
+                      >
+                        {leadSubmitting
+                          ? (<><Loader2 className="est-spin" /> Unlocking…</>)
+                          : (<>Show my estimate <span className="btn-arrow-icon">→</span></>)}
+                      </button>
+                      <a href="tel:519-617-7214" className="est-lead-callout">or call 519-617-7214</a>
+                    </div>
+                  </div>
+                );
+              }
+              return (
+                <div className="est-quote">
+                  <span className="est-quote-label">Preliminary estimate (CAD) — labour + common parts</span>
+                  <span className="est-quote-price">
+                    ${estimate.low.toLocaleString()} – ${estimate.high.toLocaleString()}
+                  </span>
+                  <span className="est-quote-hint">
+                    Typical range for this category: ${estimate.catLow} – ${estimate.catHigh}.
+                    A precise quote is confirmed before any work begins.
+                    The final price may vary slightly based on what we find on-site — you always approve first.
+                  </span>
+                </div>
+              );
+            })()}
 
             <div className="est-summary">
               <div className="est-summary-row">

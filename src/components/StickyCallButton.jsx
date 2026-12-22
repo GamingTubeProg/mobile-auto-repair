@@ -41,14 +41,27 @@ export default function StickyCallButton({ alwaysVisible = false }) {
   }, []);
 
   useEffect(() => {
-    const target = document.getElementById('testimonials');
-    if (!target) return;
-    const io = new IntersectionObserver(
-      ([entry]) => setHideForSection(entry.intersectionRatio > 0.4),
-      { threshold: [0, 0.4, 0.7, 1] }
-    );
-    io.observe(target);
-    return () => io.disconnect();
+    // Observe when the reviews section occupies the middle band of the
+    // viewport. rootMargin shrinks the detection zone to the middle 50%,
+    // so the button hides when the reviews dominate what the user sees
+    // and reappears as soon as they scroll beyond the section.
+    // Re-tries until the testimonials node exists (component mounts async).
+    let io = null;
+    const attach = () => {
+      const target = document.getElementById('testimonials');
+      if (!target) return false;
+      io = new IntersectionObserver(
+        ([entry]) => setHideForSection(entry.isIntersecting),
+        { rootMargin: '-25% 0px -25% 0px', threshold: 0 }
+      );
+      io.observe(target);
+      return true;
+    };
+    if (!attach()) {
+      const timer = setInterval(() => { if (attach()) clearInterval(timer); }, 400);
+      return () => { clearInterval(timer); io?.disconnect(); };
+    }
+    return () => io?.disconnect();
   }, []);
 
   // alwaysVisible overrides the feature toggle — used inside /admin

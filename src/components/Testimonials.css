@@ -47,13 +47,25 @@
   font-weight: 700;
 }
 
-/* ── Grid ── */
-.t-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 1.25rem;
-  margin-bottom: 3rem;
+/* ── Carousel track ── */
+/* Horizontal scroll with snap — swipe on touch, mouse-drag on desktop,
+   autoplay handled in JS. Scrollbar is hidden for a clean look; the
+   dot pager + motion itself telegraphs "there is more". */
+.t-track {
+  display: flex;
+  gap: 1.5rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 0.5rem 0 1.25rem;
+  margin-bottom: 1rem;
+  scroll-padding: 0;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
 }
+.t-track::-webkit-scrollbar { display: none; }
 
 /* ── Card ── */
 .t-card {
@@ -67,6 +79,10 @@
   flex-direction: column;
   gap: 0.85rem;
   transition: transform 0.25s, border-color 0.25s;
+  /* carousel sizing: three cards per view on desktop */
+  flex: 0 0 calc((100% - 3rem) / 3);
+  min-width: 260px;
+  scroll-snap-align: start;
 }
 
 .t-card:hover {
@@ -196,62 +212,36 @@
   display: block;
 }
 
-/* ── Source badge (e.g. "G" for Google reviews) ── */
-.t-source-badge {
+/* ── Google verified badge (top-right of card for google-sourced reviews) ── */
+.t-google-badge {
+  position: absolute;
+  top: 0.85rem;
+  right: 0.85rem;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 18px;
-  height: 18px;
-  margin-left: 0.45rem;
-  font-size: 0.65rem;
-  font-weight: 800;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #4285F4 0%, #34A853 33%, #FBBC05 66%, #EA4335 100%);
-  color: #fff;
-  vertical-align: middle;
-}
-
-/* ── Pagination / navigation ── */
-.t-pager {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1rem;
-  margin: 2rem 0 0;
-  flex-wrap: wrap;
-}
-
-.t-pager-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid var(--border-color);
-  background: transparent;
-  color: var(--text-main);
+  gap: 0.4rem;
+  padding: 0.3rem 0.65rem 0.3rem 0.5rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(66, 133, 244, 0.45);
+  border-radius: 999px;
   font-family: var(--font-heading);
-  font-size: 1.2rem;
+  font-size: 0.64rem;
   font-weight: 700;
-  cursor: pointer;
-  transition: all 0.18s ease;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  letter-spacing: 0.04em;
+  color: #e8e8e8;
+  text-transform: uppercase;
+  white-space: nowrap;
+  z-index: 2;
 }
-.t-pager-btn:hover:not(:disabled) {
-  border-color: var(--accent-primary);
-  background: rgba(230, 92, 0, 0.08);
-  color: var(--accent-primary);
-}
-.t-pager-btn:disabled {
-  opacity: 0.3;
-  cursor: not-allowed;
-}
+.t-google-badge svg { flex-shrink: 0; }
 
+/* ── Dot-only pager (no arrows / counter — swipe + autoplay replaces them) ── */
 .t-pager-dots {
   display: flex;
   gap: 0.45rem;
   align-items: center;
+  justify-content: center;
+  margin: 1.25rem 0 0;
 }
 .t-pager-dot {
   width: 8px;
@@ -269,24 +259,6 @@
   transform: scale(1.4);
 }
 
-.t-pager-counter {
-  font-family: var(--font-heading);
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-muted);
-  letter-spacing: 1px;
-  min-width: 50px;
-  text-align: center;
-}
-
-/* Grid fade-in when page changes (keyed re-mount) */
-.t-card {
-  animation: t-card-in 0.35s ease-out both;
-}
-@keyframes t-card-in {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
 
 /* ── Lightbox overlay ── */
 .t-lightbox {
@@ -330,14 +302,17 @@
 .t-lightbox-close:hover { background: #ef4444; }
 
 /* ── Responsive ── */
+@media (max-width: 900px) {
+  /* 2 cards per view on tablet */
+  .t-card { flex-basis: calc((100% - 1.5rem) / 2); }
+}
 @media (max-width: 600px) {
-  .t-grid { grid-template-columns: 1fr; }
+  /* 1 card per view on phone — nearly full width, small peek of neighbour */
+  .t-track { gap: 0.9rem; padding: 0.5rem 0 1rem; }
+  .t-card  { flex-basis: 88%; min-width: 0; }
   .t-summary { gap: 0.5rem; }
   .t-avg { font-size: 1.7rem; }
-  .t-count { font-size: 0.8rem; }
   .t-photo-thumb { width: 56px; height: 56px; }
-  .t-pager { gap: 0.65rem; margin-top: 1.5rem; }
-  .t-pager-btn { width: 38px; height: 38px; font-size: 1rem; }
-  .t-pager-counter { font-size: 0.78rem; min-width: 42px; }
   .t-pager-dot { width: 7px; height: 7px; }
+  .t-google-badge { font-size: 0.58rem; padding: 0.25rem 0.55rem 0.25rem 0.45rem; }
 }

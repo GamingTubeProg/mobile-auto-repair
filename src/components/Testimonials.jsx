@@ -27,6 +27,18 @@ function StarRating({ value, size = 16 }) {
   );
 }
 
+/* Official Google "G" mark (public brand asset colors). */
+function GoogleGIcon({ size = 14 }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+      <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+      <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+      <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+      <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+    </svg>
+  );
+}
+
 function formatRelative(dateStr) {
   const d = new Date(dateStr);
   const now = new Date();
@@ -43,23 +55,12 @@ export default function Testimonials() {
   const [reviews, setReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [lightboxUrl, setLightboxUrl] = useState(null);
-  const sectionRef = useRef(null);
-  const gridRef    = useRef(null);
-
-  // Pagination — show 3 reviews per page on desktop, 1 on mobile.
-  const [page,     setPage]     = useState(0);
-  const [pageSize, setPageSize] = useState(
-    typeof window !== 'undefined' && window.innerWidth < 700 ? 1 : 3
-  );
-
-  useEffect(() => {
-    const onResize = () => {
-      const next = window.innerWidth < 700 ? 1 : 3;
-      setPageSize(prev => prev === next ? prev : next);
-    };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const sectionRef    = useRef(null);
+  const trackRef      = useRef(null);
+  const autoplayRef   = useRef(null);
+  const pausedRef     = useRef(false);
+  const resumeRef     = useRef(null);
 
   useEffect(() => {
     async function load() {
@@ -120,6 +121,66 @@ export default function Testimonials() {
     return () => io.disconnect();
   }, [loading, reviews]);
 
+  /* Autoplay for the review track: scroll one card to the right every 5s.
+     Paused while the user touches / hovers; resumes 2s after they release.
+     Loops back to the start once the end is reached. */
+  useEffect(() => {
+    if (loading || reviews.length <= 1) return;
+    const track = trackRef.current;
+    if (!track) return;
+    const step = () => {
+      if (pausedRef.current) return;
+      const card = track.querySelector('.t-card');
+      if (!card) return;
+      const gap     = parseFloat(getComputedStyle(track).gap) || 0;
+      const stride  = card.getBoundingClientRect().width + gap;
+      const maxScroll = track.scrollWidth - track.clientWidth;
+      const nearEnd = track.scrollLeft + stride > maxScroll + 1;
+      track.scrollTo({
+        left:     nearEnd ? 0 : track.scrollLeft + stride,
+        behavior: 'smooth',
+      });
+    };
+    autoplayRef.current = setInterval(step, 5000);
+    return () => clearInterval(autoplayRef.current);
+  }, [loading, reviews.length]);
+
+  /* Keep the pager dots in sync with free-scroll + autoplay position. */
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const onScroll = () => {
+      const card = track.querySelector('.t-card');
+      if (!card) return;
+      const gap    = parseFloat(getComputedStyle(track).gap) || 0;
+      const stride = card.getBoundingClientRect().width + gap;
+      if (stride <= 0) return;
+      setActiveIndex(Math.round(track.scrollLeft / stride));
+    };
+    track.addEventListener('scroll', onScroll, { passive: true });
+    return () => track.removeEventListener('scroll', onScroll);
+  }, [reviews.length]);
+
+  const pauseAutoplay = () => {
+    pausedRef.current = true;
+    if (resumeRef.current) clearTimeout(resumeRef.current);
+  };
+  const resumeAutoplaySoon = () => {
+    if (resumeRef.current) clearTimeout(resumeRef.current);
+    resumeRef.current = setTimeout(() => { pausedRef.current = false; }, 2000);
+  };
+  const scrollToIndex = (i) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const card = track.querySelector('.t-card');
+    if (!card) return;
+    const gap    = parseFloat(getComputedStyle(track).gap) || 0;
+    const stride = card.getBoundingClientRect().width + gap;
+    track.scrollTo({ left: i * stride, behavior: 'smooth' });
+    pauseAutoplay();
+    resumeAutoplaySoon();
+  };
+
   // While loading, render nothing (avoid flash of empty state)
   if (loading) return null;
 
@@ -163,115 +224,78 @@ export default function Testimonials() {
           <div className="t-summary">
             <span className="t-avg">{avgRating}</span>
             <StarRating value={Math.round(avgRating)} size={18} />
-            <span className="t-count">
-              Based on <strong>{reviews.length}</strong> review{reviews.length !== 1 ? 's' : ''}
-            </span>
           </div>
         </header>
 
-        {(() => {
-          const totalPages   = Math.max(1, Math.ceil(reviews.length / pageSize));
-          const safePage     = Math.min(page, totalPages - 1);
-          const visibleStart = safePage * pageSize;
-          const visible      = reviews.slice(visibleStart, visibleStart + pageSize);
-
-          const goTo = (next) => {
-            const clamped = Math.max(0, Math.min(totalPages - 1, next));
-            setPage(clamped);
-            // No auto-scroll on page change — user stays where they are.
-          };
-
-          return (
-            <>
-              <div className="t-grid" ref={gridRef} key={safePage}>
-                {visible.map((r, i) => (
-                  <article
-                    key={r.id}
-                    className="t-card is-visible"
-                    style={{ animationDelay: `${i * 60}ms` }}
-                  >
-                    <Quote className="t-quote-icon" />
-                    <StarRating value={r.rating} />
-                    <p className="t-comment">{r.comment}</p>
-
-                    {FEATURES.SHOW_REVIEW_PHOTOS && r.photo_urls?.length > 0 && (
-                      <div className="t-photos">
-                        {r.photo_urls.map((url, j) => (
-                          <button
-                            key={j}
-                            type="button"
-                            className="t-photo-thumb"
-                            onClick={() => setLightboxUrl(url)}
-                            aria-label={`View photo ${j + 1}`}
-                          >
-                            <img src={url} alt={`Review photo ${j + 1}`} loading="lazy" />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-
-                    <div className="t-meta">
-                      <span className="t-name">
-                        {r.customer_name}
-                        {r.source === 'google' && (
-                          <span className="t-source-badge" title="From Google Reviews">G</span>
-                        )}
-                      </span>
-                      <span className="t-info">
-                        {r.vehicle && <>{r.vehicle} · </>}
-                        {r.service_type && SERVICE_LABELS[r.service_type] && (
-                          <>{SERVICE_LABELS[r.service_type]} · </>
-                        )}
-                        {formatRelative(r.created_at)}
-                      </span>
-                    </div>
-                  </article>
-                ))}
-              </div>
-
-              {totalPages > 1 && (
-                <nav className="t-pager" aria-label="Reviews navigation">
-                  <button
-                    type="button"
-                    className="t-pager-btn"
-                    onClick={() => goTo(safePage - 1)}
-                    disabled={safePage === 0}
-                    aria-label="Previous reviews"
-                  >
-                    ←
-                  </button>
-
-                  <div className="t-pager-dots" role="tablist">
-                    {Array.from({ length: totalPages }).map((_, i) => (
-                      <button
-                        key={i}
-                        type="button"
-                        className={`t-pager-dot${i === safePage ? ' is-active' : ''}`}
-                        onClick={() => goTo(i)}
-                        aria-label={`Page ${i + 1} of ${totalPages}`}
-                        aria-current={i === safePage ? 'true' : undefined}
-                      />
-                    ))}
-                  </div>
-
-                  <span className="t-pager-counter">
-                    {safePage + 1} / {totalPages}
-                  </span>
-
-                  <button
-                    type="button"
-                    className="t-pager-btn"
-                    onClick={() => goTo(safePage + 1)}
-                    disabled={safePage >= totalPages - 1}
-                    aria-label="Next reviews"
-                  >
-                    →
-                  </button>
-                </nav>
+        <div
+          className="t-track"
+          ref={trackRef}
+          onTouchStart={pauseAutoplay}
+          onTouchEnd={resumeAutoplaySoon}
+          onTouchCancel={resumeAutoplaySoon}
+          onMouseEnter={pauseAutoplay}
+          onMouseLeave={resumeAutoplaySoon}
+          role="region"
+          aria-label="Customer reviews — swipe to navigate"
+          aria-roledescription="carousel"
+        >
+          {reviews.map((r) => (
+            <article key={r.id} className="t-card">
+              {r.source === 'google' ? (
+                <span className="t-google-badge" title="Verified Google Review">
+                  <GoogleGIcon size={13} />
+                  Verified Google Review
+                </span>
+              ) : (
+                <Quote className="t-quote-icon" />
               )}
-            </>
-          );
-        })()}
+              <StarRating value={r.rating} />
+              <p className="t-comment">{r.comment}</p>
+
+              {FEATURES.SHOW_REVIEW_PHOTOS && r.photo_urls?.length > 0 && (
+                <div className="t-photos">
+                  {r.photo_urls.map((url, j) => (
+                    <button
+                      key={j}
+                      type="button"
+                      className="t-photo-thumb"
+                      onClick={() => setLightboxUrl(url)}
+                      aria-label={`View photo ${j + 1}`}
+                    >
+                      <img src={url} alt={`Review photo ${j + 1}`} loading="lazy" />
+                    </button>
+                  ))}
+                </div>
+              )}
+
+              <div className="t-meta">
+                <span className="t-name">{r.customer_name}</span>
+                <span className="t-info">
+                  {r.vehicle && <>{r.vehicle} · </>}
+                  {r.service_type && SERVICE_LABELS[r.service_type] && (
+                    <>{SERVICE_LABELS[r.service_type]} · </>
+                  )}
+                  {formatRelative(r.created_at)}
+                </span>
+              </div>
+            </article>
+          ))}
+        </div>
+
+        {reviews.length > 1 && (
+          <div className="t-pager-dots" role="tablist" aria-label="Review position">
+            {reviews.map((r, i) => (
+              <button
+                key={r.id}
+                type="button"
+                className={`t-pager-dot${i === activeIndex ? ' is-active' : ''}`}
+                onClick={() => scrollToIndex(i)}
+                aria-label={`Go to review ${i + 1}`}
+                aria-current={i === activeIndex ? 'true' : undefined}
+              />
+            ))}
+          </div>
+        )}
 
         <div className="t-cta-row" data-reveal>
           <p className="t-cta-text">Was your experience worth sharing?</p>

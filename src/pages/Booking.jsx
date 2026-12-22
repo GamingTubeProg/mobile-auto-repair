@@ -182,8 +182,9 @@ export default function Booking() {
   }, []);
 
   /* Read ?service=... from URL — lets PPI page (and future deep links)
-     preselect a service and jump to step 2. Runs after sessionStorage
-     handler so an estimator pre-fill always wins. */
+     preselect a service card. Stays on step 1 so the user sees the
+     preselection in context (and the sibling categories), then clicks
+     Continue to reach Date + Time. */
   useEffect(() => {
     if (sessionStorage.getItem('mar_estimate')) return; // defer to estimator handler
     const params = new URLSearchParams(window.location.search);
@@ -192,7 +193,8 @@ export default function Booking() {
     const match = SERVICES.find(s => s.id === requested);
     if (!match) return;
     setService(match.id);
-    setStep(2); // service known, jump straight to Date + Time
+    // Intentionally no setStep — service step remains active so the user
+    // sees their selection among the other options.
   }, []);
 
   /* Slot status: 'free' | 'limited' | 'taken' | 'blocked'.

@@ -66,7 +66,7 @@ export default function Testimonials() {
     async function load() {
       const { data, error } = await supabase
         .from('reviews')
-        .select('id, customer_name, rating, comment, vehicle, service_type, created_at, photo_urls, source')
+        .select('id, customer_name, rating, comment, vehicle, service_type, created_at, photo_urls, source, owner_reply, owner_reply_at')
         .eq('status', 'approved')
         .order('created_at', { ascending: false });
       if (error) {
@@ -258,7 +258,9 @@ export default function Testimonials() {
               {/* Scrollable comment area with a thin visible scrollbar for
                   long reviews. Page scrolling is untouched — wheel events
                   bubble normally, so scrolling past the end of the comment
-                  continues down the page. */}
+                  continues down the page. Owner reply, when present, lives
+                  INSIDE the same scroll area so long replies don't blow out
+                  the card height. */}
               <div className="t-comment-scroll">
                 <p className="t-comment">{r.comment}</p>
 
@@ -275,6 +277,20 @@ export default function Testimonials() {
                         <img src={url} alt={`Review photo ${j + 1}`} loading="lazy" />
                       </button>
                     ))}
+                  </div>
+                )}
+
+                {r.owner_reply && (
+                  <div className="t-owner-reply">
+                    <div className="t-owner-reply-head">
+                      <span className="t-owner-reply-label">Response from the owner</span>
+                      {r.owner_reply_at && (
+                        <span className="t-owner-reply-date">
+                          {formatRelative(r.owner_reply_at)}
+                        </span>
+                      )}
+                    </div>
+                    <p className="t-owner-reply-body">{r.owner_reply}</p>
                   </div>
                 )}
               </div>

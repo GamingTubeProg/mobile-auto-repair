@@ -374,7 +374,9 @@ const Admin = () => {
   };
 
   const openReviewEdit = (review) => {
-    setReviewEdit({ ...review });
+    // Snapshot the current owner_reply so saveReviewEdit can tell whether
+    // the text actually changed (and only then re-stamp owner_reply_at).
+    setReviewEdit({ ...review, _original_owner_reply: review.owner_reply || '' });
     setReviewEditError('');
   };
   const closeReviewEdit = () => {
@@ -394,6 +396,10 @@ const Admin = () => {
       return;
     }
     setReviewEditSaving(true);
+    // Owner reply: trim; blank clears both the reply and its timestamp.
+    const nextReply = (reviewEdit.owner_reply || '').trim();
+    const originalReply = (reviewEdit._original_owner_reply || '').trim();
+    const replyChanged = nextReply !== originalReply;
     const payload = {
       customer_name: reviewEdit.customer_name.trim(),
       rating:        reviewEdit.rating,
@@ -401,6 +407,12 @@ const Admin = () => {
       vehicle:       reviewEdit.vehicle?.trim() || null,
       service_type:  reviewEdit.service_type || null,
       source:        reviewEdit.source || 'website',
+      owner_reply:   nextReply || null,
+      // Stamp a new timestamp only when the reply text actually changed;
+      // keeps the existing "replied X days ago" on pure other-field edits.
+      ...(replyChanged
+        ? { owner_reply_at: nextReply ? new Date().toISOString() : null }
+        : {}),
     };
     const { data, error } = await supabase
       .from('reviews')
@@ -2016,6 +2028,24 @@ const Admin = () => {
                     <option value="google">Google (imported)</option>
                     <option value="manual">Manual (admin-added)</option>
                   </select>
+                </div>
+
+                <div className="adm-form-row">
+                  <label className="adm-form-label">
+                    Owner Reply <span className="adm-form-optional">(shown publicly under the review)</span>
+                  </label>
+                  <textarea
+                    className="adm-form-input adm-form-textarea"
+                    rows={4}
+                    placeholder="e.g. Thank you for the kind words — glad we could help!"
+                    value={reviewEdit.owner_reply || ''}
+                    onChange={e => setReviewEdit(r => ({ ...r, owner_reply: e.target.value }))}
+                  />
+                  {reviewEdit.owner_reply_at && (
+                    <div className="adm-form-hint">
+                      Last replied {new Date(reviewEdit.owner_reply_at).toLocaleString()}
+                    </div>
+                  )}
                 </div>
 
               </div>

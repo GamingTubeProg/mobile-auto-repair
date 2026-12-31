@@ -149,6 +149,44 @@
   font-style: italic;
 }
 
+/* ── Owner reply block (appears under the review comment) ── */
+.t-owner-reply {
+  margin-top: 0.85rem;
+  padding: 0.65rem 0.85rem;
+  border-left: 2px solid var(--accent-primary);
+  background: rgba(255,255,255,0.03);
+  border-radius: 0 3px 3px 0;
+}
+.t-owner-reply-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+.t-owner-reply-label {
+  font-family: var(--font-heading);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent-primary);
+}
+.t-owner-reply-date {
+  font-size: 0.65rem;
+  color: var(--text-muted);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.t-owner-reply-body {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: rgba(255,255,255,0.75);
+  font-style: italic;
+}
+
 /* ── Meta footer (pinned to the bottom of each card) ── */
 .t-meta {
   display: flex;
